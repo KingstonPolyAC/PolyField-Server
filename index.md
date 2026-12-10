@@ -192,9 +192,7 @@ When two or more groups compete together (for example Senior and U17 discus in o
 
 - Choose **Merge Events**, tick the events (they must be the same type) and name the merged event. The source events are hidden while merged.
 
-- Each athlete keeps the event they came from, and results **split back automatically**: uploads to **OpenTrack** and **Athletics App**, the results (LFF) files and the **Excel export** all go to each athlete's own original event, ranked within that event — never to a combined one.
-
-- The **cloud results** site shows a merged event as one event.
+- Each athlete keeps the event they came from, and results **split back automatically**: uploads to **OpenTrack**, **Athletics App** and the **cloud results**, the results (LFF) files and the **Excel export** all go to each athlete's own original event, ranked within that event — never to a combined one.
 
 - **Dissolve** on the merged event's card restores the source events as separate, visible events. Results recorded while merged are kept with each athlete.
 
