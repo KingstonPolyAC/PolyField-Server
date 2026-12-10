@@ -424,7 +424,7 @@ Only take over if the primary has really failed: two primaries would both upload
 
 ## Licence
 
-**Settings → Licence** shows the licence on this computer: who it is licensed to, its type (perpetual or subscription), the expiry date, and how many computers are using it. The server checks the licence online in the background every hour; **Check now** checks straight away.
+**Settings → Licence** shows the licence on this computer: who it is licensed to, its type (perpetual or subscription), the expiry date, and how many computers are using it. The server checks the licence online in the background; **Check now** checks straight away.
 
 - If the check can't reach the licence server, PolyField keeps working (*Active (offline)*) and tries again later. Competitions never stop because the internet is down.
 
