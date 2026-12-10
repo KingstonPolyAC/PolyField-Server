@@ -127,7 +127,7 @@ The dashboard lists every event and gives the main controls. Along the top is th
 |---------|--------------|
 | New Competition | Clear the current competition and start fresh. |
 | Create New Event | Add an event and its athletes by hand. |
-| Merge Events | Combine events (e.g. two groups of the same discipline) into one, or *Merge All Same Events* to combine every matching pair at once. |
+| Merge Events | Combine events (e.g. two age groups of the same discipline) into one competition, or *Merge All Same Events* to combine every matching set at once. See [Merged events](#merged-events). |
 | Displays | Show clickable links and QR codes for every display page (board, standings, announcer, RAZA). |
 | Export Graphics | Generate the social-media graphics, detailed heatmaps and wind graphics for the competition (see [Social-media graphics](#social-media-graphics)). |
 | Export Statistics | Produce the competition statistics PDF (also on the Statistics page). |
@@ -185,6 +185,34 @@ As results arrive the event's card updates, the standings recalculate, and any c
 ![Live Results — results table](/PolyField-Server/images/live-results-table.png)
 
 ![Live Results — landing heatmap](/PolyField-Server/images/live-results-heatmap.png)
+
+## Merged events
+
+When two or more groups compete together (for example Senior and U17 discus in one pool), merge their events so the field app runs them as one competition: one rotation, one calibration and one set of standings.
+
+- Choose **Merge Events**, tick the events (they must be the same type) and name the merged event. The source events are hidden while merged.
+
+- Each athlete keeps the event they came from. Results exports and **OpenTrack uploads split back automatically**: every athlete's results go to their own original event, never to a combined one.
+
+- **Dissolve** on the merged event's card restores the source events as separate, visible events. Results recorded while merged are kept with each athlete.
+
+## Attempts & discipline
+
+Open an event's editor to set two things the field app follows:
+
+- **Attempts** — how many attempts the event allows, from 1 to 6, for throws and horizontal jumps. *Not set* leaves the field app's normal flow unchanged. On a merged event, set one number for the **whole event** or one **per source event** (for example Senior 6, U17 3). The event card shows a badge such as *6/3 attempts*.
+
+- **Discipline** — shot, discus, hammer, javelin, weight, long jump, triple jump, high jump or pole vault. It is worked out from the event name (*Automatic*); change it only if the name is unusual. It is sent to the field app, OpenTrack and the cloud results.
+
+How the field app uses the attempt limit:
+
+- An athlete stops being called once they have used their attempts, and no longer holds the round open.
+
+- The cut after round 3 ranks only athletes who still have attempts left. The official can still pick anyone with **Select manually**, and that athlete carries on.
+
+- When every athlete has used their attempts (for example after round 4), the competition ends and shows the results. The official can choose **Continue: add a round**, up to six.
+
+Merging keeps each source event's limit; dissolving hands the limits back.
 
 ## Display screens
 
@@ -319,7 +347,7 @@ Optionally, the server publishes results to the PolyField cloud so spectators ca
 
   
 
--  **Athlete results & heatmaps** — individual athlete pages anonymised to reduce identifiable information stored with their marks and a landing heatmap. These will auto-delete after 90 days. 
+-  **Athlete results & heatmaps** — individual athlete pages anonymised to reduce identifiable information stored with their marks and a landing heatmap. These are deleted automatically after the retention period stated in the results site's privacy notice. 
 
 -  **Global heatmap** — an aggregated landing picture across the competition. This is anonymised with no athlete individual data, it is held indefinitely. 
 
@@ -334,6 +362,19 @@ Uploads are queued and retried, so a brief loss of internet does not lose data �
   
 
 **Competition Link** is where you connect competition management providers to the server. The OpenTrack / Athletics.app import controls for loading the events.
+
+### OpenTrack uploads
+
+Once a competition is linked to OpenTrack, each result is uploaded the moment it arrives, one attempt at a time. If the internet drops, results wait in a queue and are retried automatically; nothing is lost.
+
+- **Merged events** upload under each athlete's original event (see [Merged events](#merged-events)).
+
+- **Resync Competition** re-reads the competition from OpenTrack (names, start lists, location) and sends every event's results in full. OpenTrack only accepts a full resend into an event that holds no results yet, so use it after clearing an event on opentrack.run, not to top up one with results already in it.
+
+- If OpenTrack rejects an event's uploads three times, uploads for that event pause and the dashboard says so. Clear that event's results on opentrack.run, then resync to upload everything again.
+
+- Setting an event to *Finished* does not upload anything extra: its results have already been sent as they arrived.
+
 
   
 
@@ -355,6 +396,20 @@ Uploads are queued and retried, so a brief loss of internet does not lose data �
 
 ![Settings](/PolyField-Server/images/settings.png)
 
+## Standby server & recovery
+
+In **Settings → Standby server & recovery** you can keep a second computer in step with the main one, so it can take over if the main one fails.
+
+1. On the second computer, press **Make this PC a standby**. It shows its address and a **pair code**.
+
+2. On the main (primary) computer, enter the standby's address and pair code and press **Pair**. The standby receives the competition within a few seconds and then follows every change. The panel shows *In step*, *Catching up* or *No contact*, and the time of the last contact.
+
+3. A standby never uploads results itself. If the primary fails, press **Take over as primary** on the standby. Field apps switch to it automatically, and any results they sent to it during the outage are uploaded to OpenTrack.
+
+Only take over if the primary has really failed: two primaries would both upload.
+
+**Restore from a field app.** If there is no standby, a replacement computer can rebuild the competition from the tablets. Press **Restore from field app** on the new computer, then choose *Restore server* in any field app. The newest copy from any tablet wins. Re-enter the OpenTrack password afterwards.
+
 ## Networking
 
   
@@ -366,6 +421,16 @@ Uploads are queued and retried, so a brief loss of internet does not lose data �
 - All devices — field apps and displays — must be on the same network as the host computer.
 
   
+
+## Licence
+
+**Settings → Licence** shows the licence on this computer: who it is licensed to, its type (perpetual or subscription), the expiry date, and how many computers are using it. The server checks the licence online in the background every hour; **Check now** checks straight away.
+
+- If the check can't reach the licence server, PolyField keeps working (*Active (offline)*) and tries again later. Competitions never stop because the internet is down.
+
+- When activating a new key, a failed connection explains why — for example no internet, a firewall or proxy blocking the connection, a wrong computer clock, or a Wi-Fi sign-in page — and gives the time, so your IT team can check their logs.
+
+- The **Machine ID** identifies this computer for support.
 
 ## Diagnostics
 
@@ -387,6 +452,9 @@ If something goes wrong, use the diagnostic report. It bundles the current compe
 | An import returns 0 events | The source competition may have no entries yet, or a different competition is selected. Re-check the competition to ensure start lists have been published. |
 | A display isn't updating | The pages update themselves; if one is stale, reload it once. Confirm it is pointed at the current server address. The screens show a current time and "LIVE" text when connected to help verify.|
 | A wind gauge shows no reading | Check the gauge's network address and that it is powered and streaming; the model is detected automatically once data arrives. The wind gauge will show Online or Offline status on the Server.|
+| Licence activation says it could not reach the server | Read the reason in the message: check the internet connection, the computer's date and time, and whether a firewall, proxy or Wi-Fi sign-in page is in the way. Send the message (with its time) to support if it persists. |
+| OpenTrack uploads have paused for an event | OpenTrack rejected them three times. Clear that event's results on opentrack.run, then use **Resync Competition**. |
+| The field app keeps calling an athlete who should have finished | Check the event's **Attempts** setting in the event editor; with *Not set* the field app follows its normal six attempts. |
 | RAZA board is empty | Athletes need a classification and gender set for a RAZA score to be calculated. |
 | Results look out of order or a round is missing | Each result is timestamped by the field app; make sure the field devices are on the correct event and up to date. Verify the clock on the field device and server is correct, this can drift if used offline without an update. |
 

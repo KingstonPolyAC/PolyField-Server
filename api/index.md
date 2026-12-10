@@ -354,6 +354,11 @@ Host: polyfieldserver.local:8080
       "items": {
         "type": "string"
       }
+    },
+    "discipline": {
+      "type": "string",
+      "enum": ["SP", "DT", "HT", "JT", "WT", "LJ", "TJ", "HJ", "PV"],
+      "description": "Discipline code. Set by the operator, or detected from the event name. Omitted when it can't be worked out."
     }
   },
   "required": [
@@ -2396,6 +2401,12 @@ A competitor and their series.
     "sourceEventId": {
       "type": "string"
     },
+    "maxAttempts": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 6,
+      "description": "Attempts this athlete is allowed (throws and horizontal jumps). Omitted when no limit is set. Worked out from the event's attemptLimit, or for a merged event from the athlete's source event in sourceAttemptLimits."
+    },
     "series": {
       "type": [
         "array",
@@ -2447,6 +2458,17 @@ Competition format for an event.
     },
     "cutPerAgeGroup": {
       "type": "boolean"
+    },
+    "attemptLimit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 6,
+      "description": "Attempt limit set by the operator for the whole event. Omitted when not set."
+    },
+    "sourceAttemptLimits": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 1, "maximum": 6 },
+      "description": "Merged events only: attempt limit per source event ID."
     }
   },
   "required": [
